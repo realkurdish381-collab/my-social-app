@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight" data-font="medium" data-font-family="system" data-font-weight="regular" data-line-height="normal" data-radius="rounded" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1419" />
+  <meta name="description" content="My Social App v0.7 — social + reels + advanced chat." />
+  <title>My Social App</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231d9bf0'/%3E%3Cstop offset='1' stop-color='%23bc1888'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Ctext x='50' y='72' font-size='62' font-family='sans-serif' font-weight='900' text-anchor='middle' fill='white'%3ES%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>window.__APP_BOOTED__=false;</script>
+</head>
+<body>
+
+  <div id="diag-overlay" class="diag-overlay hidden" role="alert">
+    <div class="diag-box">
+      <h2>⚠️ app.js بار نەکراوە</h2>
+      <p>دڵنیابە هەر سێ فایل لە هەمان فۆڵدەرن: <code>index.html</code>، <code>styles.css</code>، <code>app.js</code></p>
+      <p>ناوەکان بە پیتی بچووک، بێ بۆشایی و بێ ژمارە. Acode دابخە و دووبارە بیکەرەوە.</p>
+      <button type="button" onclick="document.getElementById('diag-overlay').classList.add('hidden')" style="margin-top:12px;padding:10px 18px;border-radius:10px;background:#f4212e;color:#fff;font-weight:700;cursor:pointer;">داخستن</button>
+    </div>
+  </div>
+
+  <div id="lock-screen" class="lock-screen hidden" role="dialog" aria-modal="true">
+    <div class="lock-box">
+      <div class="lock-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+      <h2 class="lock-title">ئەپ داخراوە</h2>
+      <p class="lock-sub">PIN ی ٤-ژمارەیی بنووسە بۆ کردنەوە</p>
+      <div class="pin-dots" id="pin-dots"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div>
+      <p class="lock-error" id="lock-error"></p>
+      <div class="pin-keypad" id="pin-keypad">
+        <button type="button" class="pin-key" data-pin-digit="1">1</button>
+        <button type="button" class="pin-key" data-pin-digit="2">2</button>
+        <button type="button" class="pin-key" data-pin-digit="3">3</button>
+        <button type="button" class="pin-key" data-pin-digit="4">4</button>
+        <button type="button" class="pin-key" data-pin-digit="5">5</button>
+        <button type="button" class="pin-key" data-pin-digit="6">6</button>
+        <button type="button" class="pin-key" data-pin-digit="7">7</button>
+        <button type="button" class="pin-key" data-pin-digit="8">8</button>
+        <button type="button" class="pin-key" data-pin-digit="9">9</button>
+        <button type="button" class="pin-key pin-key-empty" disabled></button>
+        <button type="button" class="pin-key" data-pin-digit="0">0</button>
+        <button type="button" class="pin-key pin-key-del" data-pin-action="del" aria-label="Delete">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    <symbol id="i-heart-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-bookmark-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/><circle cx="13.5" cy="6.5" r="0.5" fill="currentColor"/><circle cx="17.5" cy="10.5" r="0.5" fill="currentColor"/><circle cx="8.5" cy="7.5" r="0.5" fill="currentColor"/><circle cx="6.5" cy="12.5" r="0.5" fill="currentColor"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></symbol>
+    <symbol id="i-volume-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+    <symbol id="i-star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+    <symbol id="i-more-v" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 17 20 12 15 7"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-check-double" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 6 7 17 2 12"/><polyline points="22 6 11 17 8.5 14.5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
+    <symbol id="i-verified" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l2.5 2.5 3.5-.5 1 3.5 3 1.5-1.5 3 1.5 3-3 1.5-1 3.5-3.5-.5L12 23l-2.5-2.5-3.5.5-1-3.5-3-1.5L3.5 13 2 10l3-1.5 1-3.5 3.5.5z"/><polyline points="8 12 11 15 16 9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><line x1="14" y1="14" x2="14.01" y2="14"/><line x1="17" y1="14" x2="21" y2="14"/><line x1="14" y1="17" x2="14" y2="21"/><line x1="17" y1="17" x2="17.01" y2="17"/><line x1="21" y1="17" x2="21" y2="21"/><line x1="17" y1="21" x2="21" y2="21"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></symbol>
+    <symbol id="i-trending" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></symbol>
+    <symbol id="i-poll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></symbol>
+    <symbol id="i-maximize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></symbol>
+  </svg>
+
+  <header class="app-header">
+    <div class="app-brand"><h1 class="app-title" id="app-title">Home</h1></div>
+    <div class="app-header-actions">
+      <button type="button" class="icon-btn eye-btn" id="btn-eye-profile" aria-label="Profile"><svg width="19" height="19" viewBox="0 0 24 24"><use href="#i-eye"/></svg></button>
+      <button type="button" class="icon-btn" id="btn-quick-settings" aria-label="Quick Settings"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-sliders"/></svg></button>
+      <button type="button" class="icon-btn" id="btn-notifications" aria-label="Notifications"><svg class="icon" width="20" height="20" viewBox="0 0 24 24"><use href="#i-bell"/></svg><span class="notification-badge" id="notif-badge" aria-hidden="true"></span></button>
+    </div>
+  </header>
+
+  <main class="app-content" id="app-content">
+
+    <section class="view" id="view-home">
+      <div class="stories-row" id="stories-row"></div>
+      <div class="feed" id="home-feed"></div>
+    </section>
+
+    <section class="view hidden" id="view-explore">
+      <div class="search-box"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-search"/></svg><input type="text" id="explore-search" placeholder="Search posts, users, tags..." autocomplete="off" /></div>
+      <div id="search-history" class="search-history hidden"></div>
+      <div class="section-title"><svg width="14" height="14" viewBox="0 0 24 24" style="display:inline;vertical-align:-2px"><use href="#i-trending"/></svg> Trending</div>
+      <div class="trending-list" id="trending-list"></div>
+      <div class="section-title">Suggested people</div>
+      <div id="suggested-users" class="suggested-row"></div>
+      <div class="tag-chips" id="explore-tags">
+        <button type="button" class="tag-chip" data-tag="kurdistan">#kurdistan</button>
+        <button type="button" class="tag-chip" data-tag="tech">#tech</button>
+        <button type="button" class="tag-chip" data-tag="design">#design</button>
+        <button type="button" class="tag-chip" data-tag="music">#music</button>
+      </div>
+      <div class="feed" id="explore-feed"></div>
+      <div class="placeholder small hidden" id="explore-empty"><div class="placeholder-icon"><svg width="28" height="28" viewBox="0 0 24 24"><use href="#i-search"/></svg></div><p class="placeholder-text">No results found.</p></div>
+    </section>
+
+    <!-- ============ REELS ============ -->
+    <section class="view hidden" id="view-reels">
+      <div class="reels-header">
+        <h2 class="section-title" style="margin:0;padding:8px 0">Reels</h2>
+        <button type="button" class="tool-btn" id="btn-add-reel"><svg width="16" height="16" viewBox="0 0 24 24"><use href="#i-plus"/></svg> New</button>
+      </div>
+      <div class="reels-feed" id="reels-feed"></div>
+    </section>
+
+    <section class="view hidden" id="view-create">
+      <div class="composer-card">
+        <div class="composer-header">
+          <div class="post-avatar"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-user"/></svg></div>
+          <span class="composer-user" id="composer-username">@ahmad</span>
+          <span class="draft-badge hidden" id="draft-badge">✏️ Draft</span>
+        </div>
+        <textarea id="composer-text" class="composer-textarea" rows="4" maxlength="280" placeholder="What's on your mind?" dir="auto"></textarea>
+        <div class="hashtag-suggest hidden" id="hashtag-suggest"></div>
+        <div class="composer-row">
+          <div class="composer-moods">
+            <button type="button" class="mood-btn active" data-mood="normal">😊</button>
+            <button type="button" class="mood-btn" data-mood="excited">🔥</button>
+            <button type="button" class="mood-btn" data-mood="calm">🌿</button>
+            <button type="button" class="mood-btn" data-mood="thinking">💭</button>
+            <button type="button" class="mood-btn" data-mood="love">💖</button>
+            <button type="button" class="mood-btn" data-mood="funny">😂</button>
+          </div>
+        </div>
+        <div class="composer-tools">
+          <button type="button" class="tool-btn" id="btn-add-poll"><svg width="16" height="16" viewBox="0 0 24 24"><use href="#i-poll"/></svg> Poll</button>
+          <button type="button" class="tool-btn" id="btn-add-emoji"><svg width="16" height="16" viewBox="0 0 24 24"><use href="#i-smile"/></svg> Emoji</button>
+          <button type="button" class="tool-btn" id="btn-schedule-post"><svg width="16" height="16" viewBox="0 0 24 24"><use href="#i-clock"/></svg> Schedule</button>
+        </div>
+        <div id="poll-builder" class="poll-builder hidden">
+          <input type="text" id="poll-question" class="poll-input" placeholder="Ask a question..." maxlength="80" dir="auto" />
+          <input type="text" id="poll-opt-1" class="poll-input" placeholder="Option 1" maxlength="40" dir="auto" />
+          <input type="text" id="poll-opt-2" class="poll-input" placeholder="Option 2" maxlength="40" dir="auto" />
+          <div id="poll-extra-options"></div>
+          <button type="button" class="text-btn" id="btn-poll-add-option">+ Add option</button>
+        </div>
+        <div id="schedule-panel" class="poll-builder hidden">
+          <input type="datetime-local" id="schedule-time" class="poll-input" />
+          <span style="font-size:11px;color:var(--color-text-muted)">Post will be published to drafts; publish manually when ready</span>
+        </div>
+        <div class="emoji-picker hidden" id="emoji-picker">
+          <button type="button" class="emoji-btn">😊</button>
+          <button type="button" class="emoji-btn">😂</button>
+          <button type="button" class="emoji-btn">❤️</button>
+          <button type="button" class="emoji-btn">🔥</button>
+          <button type="button" class="emoji-btn">👏</button>
+          <button type="button" class="emoji-btn">🎉</button>
+          <button type="button" class="emoji-btn">💯</button>
+          <button type="button" class="emoji-btn">🌟</button>
+          <button type="button" class="emoji-btn">☀️</button>
+          <button type="button" class="emoji-btn">🌙</button>
+          <button type="button" class="emoji-btn">🎨</button>
+          <button type="button" class="emoji-btn">💡</button>
+          <button type="button" class="emoji-btn">📸</button>
+          <button type="button" class="emoji-btn">🎵</button>
+          <button type="button" class="emoji-btn">☕</button>
+          <button type="button" class="emoji-btn">🚀</button>
+        </div>
+        <div class="composer-row between">
+          <select id="composer-visibility" class="select-sm">
+            <option value="public">🌍 Public</option>
+            <option value="followers">👥 Followers</option>
+            <option value="close">💚 Close Friends</option>
+            <option value="private">🔒 Private</option>
+          </select>
+          <span class="char-count" id="composer-count">0 / 280</span>
+        </div>
+        <div class="composer-actions">
+          <button type="button" class="text-btn" id="btn-save-draft">Save Draft</button>
+          <button type="button" class="btn-primary small" id="btn-publish-post">Publish</button>
+        </div>
+      </div>
+      <div class="section-title hidden" id="drafts-title">Drafts</div>
+      <div id="drafts-list"></div>
+    </section>
+
+    <section class="view hidden" id="view-messages">
+      <div class="chat-list" id="chat-list"></div>
+      <div class="placeholder small"><span class="placeholder-badge">Local demo · Real sync after Supabase</span></div>
+    </section>
+
+    <section class="view hidden" id="view-profile">
+      <div class="profile-cover" id="profile-cover"></div>
+      <div class="profile-card">
+        <div class="profile-top">
+          <div class="profile-avatar-large" id="profile-avatar">A</div>
+          <div class="profile-info">
+            <h2 class="profile-name" id="profile-name">Ahmad</h2>
+            <p class="profile-handle" id="profile-handle">@ahmad</p>
+            <p class="profile-status" id="profile-status"></p>
+          </div>
+        </div>
+        <p class="profile-bio" id="profile-bio" dir="auto"></p>
+        <div class="profile-stats">
+          <button type="button" class="stat stat-btn" data-open-list="posts"><span class="stat-num" id="stat-posts">0</span><span class="stat-label">Posts</span></button>
+          <button type="button" class="stat stat-btn" data-open-list="followers"><span class="stat-num" id="stat-followers">0</span><span class="stat-label">Followers</span></button>
+          <button type="button" class="stat stat-btn" data-open-list="following"><span class="stat-num" id="stat-following">0</span><span class="stat-label">Following</span></button>
+          <div class="stat"><span class="stat-num" id="stat-likes">0</span><span class="stat-label">Likes</span></div>
+        </div>
+        <div class="profile-actions">
+          <button type="button" class="btn-primary" id="btn-edit-profile"><svg width="16" height="16" viewBox="0 0 24 24"><use href="#i-edit"/></svg> Edit</button>
+          <button type="button" class="btn-secondary" id="btn-share-profile"><svg width="16" height="16" viewBox="0 0 24 24"><use href="#i-share"/></svg> Share</button>
+          <button type="button" class="btn-secondary icon-only" id="btn-qr-profile" aria-label="QR"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-qr"/></svg></button>
+          <a href="#/settings" class="btn-secondary icon-only" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-settings"/></svg></a>
+        </div>
+      </div>
+
+      <div class="highlights-row" id="highlights-row"></div>
+
+      <div class="analytics-card" id="profile-analytics">
+        <div class="analytics-header">
+          <div class="analytics-title"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-chart"/></svg><span>Last 30 Days</span></div>
+          <span class="analytics-sub" id="analytics-range"></span>
+        </div>
+        <div class="analytics-stats">
+          <div class="mini-stat"><span class="mini-num" id="a30-total">0</span><span class="mini-label">Actions</span></div>
+          <div class="mini-stat"><span class="mini-num" id="a30-active">0</span><span class="mini-label">Active days</span></div>
+          <div class="mini-stat"><span class="mini-num" id="a30-streak">0</span><span class="mini-label">🔥 Streak</span></div>
+        </div>
+        <div class="heatmap" id="heatmap-30"></div>
+        <div class="heatmap-legend"><span>Less</span><span class="legend-box lvl-0"></span><span class="legend-box lvl-1"></span><span class="legend-box lvl-2"></span><span class="legend-box lvl-3"></span><span class="legend-box lvl-4"></span><span>More</span></div>
+      </div>
+
+      <div class="profile-tabs">
+        <button type="button" class="profile-tab active" data-tab="posts">Posts</button>
+        <button type="button" class="profile-tab" data-tab="activity">30-Day</button>
+        <button type="button" class="profile-tab" data-tab="saved">Saved</button>
+        <button type="button" class="profile-tab" data-tab="archived">Archive</button>
+      </div>
+      <div id="profile-tab-content"></div>
+    </section>
+
+    <section class="view hidden" id="view-settings">
+      <div class="subpage-header">
+        <a href="#/profile" class="back-btn"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-arrow-left"/></svg></a>
+        <h2>Settings</h2>
+      </div>
+      <div class="settings-search">
+        <svg width="16" height="16" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+        <input type="text" id="settings-search" placeholder="Search settings..." autocomplete="off" />
+        <button type="button" class="icon-btn hidden" id="settings-search-clear" style="width:28px;height:28px"><svg width="16" height="16" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
+      </div>
+      <div id="settings-groups-container">
+        <div class="settings-group" data-group="account">
+          <h3 class="settings-group-title">Account</h3>
+          <button type="button" class="settings-row" data-setting-row="edit-profile" id="s-edit-profile"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-user"/></svg><span>Edit Profile</span></div><svg width="18" height="18" viewBox="0 0 24 24" style="color:var(--color-text-muted)"><use href="#i-chevron-right"/></svg></button>
+          <div class="settings-row" data-setting-row="last active"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-device"/></svg><span>Last active</span></div><span class="settings-value" id="s-last-active">—</span></div>
+          <div class="settings-row" data-setting-row="verification badge verified"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-verified"/></svg><span>Verification Badge <small style="opacity:.5">(demo)</small></span></div><button type="button" class="switch" role="switch" aria-checked="false" data-setting="verified"><span class="switch-thumb"></span></button></div>
+        </div>
+        <div class="settings-group" data-group="security">
+          <h3 class="settings-group-title">Privacy & Security</h3>
+          <div class="settings-row" data-setting-row="app lock pin"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-lock"/></svg><span>App Lock (PIN)</span></div><button type="button" class="switch" role="switch" aria-checked="false" data-setting="pinEnabled"><span class="switch-thumb"></span></button></div>
+          <button type="button" class="settings-row" data-setting-row="change set pin" id="s-change-pin"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-key"/></svg><span id="s-pin-label">Set PIN</span></div><svg width="18" height="18" viewBox="0 0 24 24" style="color:var(--color-text-muted)"><use href="#i-chevron-right"/></svg></button>
+          <div class="settings-row settings-col" data-setting-row="auto lock timeout minutes">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-clock"/></svg><span>Auto-Lock Timeout</span></div>
+            <div class="option-row" id="autolock-options">
+              <button type="button" class="option-btn" data-autolock="0">Reload</button>
+              <button type="button" class="option-btn" data-autolock="1">1 min</button>
+              <button type="button" class="option-btn" data-autolock="5">5 min</button>
+              <button type="button" class="option-btn" data-autolock="15">15 min</button>
+            </div>
+          </div>
+          <div class="settings-row" data-setting-row="private account"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-shield"/></svg><span>Private Account</span></div><button type="button" class="switch" role="switch" aria-checked="false" data-setting="privateAccount"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="hide online status"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-eye"/></svg><span>Hide Online Status</span></div><button type="button" class="switch" role="switch" aria-checked="false" data-setting="hideOnline"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="hide like counts"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-heart"/></svg><span>Hide Like Counts</span></div><button type="button" class="switch" role="switch" aria-checked="false" data-setting="hideLikes"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="safe mode filter"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-shield"/></svg><span>Safe Mode</span></div><button type="button" class="switch" role="switch" aria-checked="false" data-setting="safeMode"><span class="switch-thumb"></span></button></div>
+          <button type="button" class="settings-row" data-setting-row="blocked users" id="s-blocked"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-ban"/></svg><span>Blocked Users</span></div><span class="settings-value" id="s-blocked-count">0</span></button>
+          <button type="button" class="settings-row" data-setting-row="security log" id="s-security-log"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-list"/></svg><span>Security Log</span></div><svg width="18" height="18" viewBox="0 0 24 24" style="color:var(--color-text-muted)"><use href="#i-chevron-right"/></svg></button>
+          <button type="button" class="settings-row settings-danger" data-setting-row="lock now panic" id="s-lock-now"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-lock"/></svg><span>Lock Now (Panic)</span></div></button>
+        </div>
+        <div class="settings-group" data-group="data-privacy">
+          <h3 class="settings-group-title">Data & Privacy</h3>
+          <div class="settings-row settings-col" data-setting-row="who can message">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-message"/></svg><span>Who can message you</span></div>
+            <div class="option-row" id="who-message-options">
+              <button type="button" class="option-btn" data-who-message="everyone">Everyone</button>
+              <button type="button" class="option-btn" data-who-message="followers">Followers</button>
+              <button type="button" class="option-btn" data-who-message="nobody">Nobody</button>
+            </div>
+          </div>
+          <div class="settings-row settings-col" data-setting-row="who can follow">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-users"/></svg><span>Who can follow you</span></div>
+            <div class="option-row" id="who-follow-options">
+              <button type="button" class="option-btn" data-who-follow="everyone">Everyone</button>
+              <button type="button" class="option-btn" data-who-follow="approved">Approved</button>
+            </div>
+          </div>
+          <div class="settings-row settings-col" data-setting-row="profile visibility">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-eye"/></svg><span>Profile Visibility</span></div>
+            <div class="option-row" id="profile-vis-options">
+              <button type="button" class="option-btn" data-profile-vis="everyone">Everyone</button>
+              <button type="button" class="option-btn" data-profile-vis="followers">Followers</button>
+              <button type="button" class="option-btn" data-profile-vis="me">Only Me</button>
+            </div>
+          </div>
+          <div class="settings-row" data-setting-row="read receipts"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-check-double"/></svg><span>Read Receipts</span></div><button type="button" class="switch" role="switch" aria-checked="true" data-setting="readReceipts"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="typing indicator"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-type"/></svg><span>Typing Indicator</span></div><button type="button" class="switch" role="switch" aria-checked="true" data-setting="typingIndicator"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="message requests"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-message"/></svg><span>Message Requests</span></div><button type="button" class="switch" role="switch" aria-checked="true" data-setting="messageRequests"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="comment filters"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-shield"/></svg><span>Comment Filters</span></div><button type="button" class="switch" role="switch" aria-checked="true" data-setting="commentFilters"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="location sharing"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-globe"/></svg><span>Location Sharing</span></div><button type="button" class="switch" role="switch" aria-checked="false" data-setting="locationSharing"><span class="switch-thumb"></span></button></div>
+          <button type="button" class="settings-row" data-setting-row="blocked words" id="s-blocked-words"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-ban"/></svg><span>Blocked Words</span></div><span class="settings-value" id="s-blocked-words-count">0</span></button>
+        </div>
+        <div class="settings-group" data-group="chat">
+          <h3 class="settings-group-title">Chat Settings</h3>
+          <div class="settings-row" data-setting-row="auto download media"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-download"/></svg><span>Auto-download Media</span></div><button type="button" class="switch" role="switch" aria-checked="true" data-setting="autoDownload"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="send enter"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-send"/></svg><span>Enter sends message</span></div><button type="button" class="switch" role="switch" aria-checked="false" data-setting="enterSends"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="show typing in chat"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-type"/></svg><span>Show typing</span></div><button type="button" class="switch" role="switch" aria-checked="true" data-setting="showTyping"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="voice quality"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-mic"/></svg><span>Voice Quality</span></div></div>
+          <div class="option-row" style="padding:0 16px 14px">
+            <button type="button" class="option-btn" data-voice-quality="low">Low</button>
+            <button type="button" class="option-btn" data-voice-quality="medium">Medium</button>
+            <button type="button" class="option-btn" data-voice-quality="high">High</button>
+          </div>
+        </div>
+        <div class="settings-group" data-group="notifications">
+          <h3 class="settings-group-title">Notifications</h3>
+          <div class="settings-row" data-setting-row="all notifications"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-bell"/></svg><span>All Notifications</span></div><button type="button" class="switch" role="switch" aria-checked="true" data-setting="notifications"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="notif likes"><div class="settings-label"><span>Likes</span></div><button type="button" class="switch" role="switch" aria-checked="true" data-setting="notifLikes"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="notif comments"><div class="settings-label"><span>Comments</span></div><button type="button" class="switch" role="switch" aria-checked="true" data-setting="notifComments"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="notif follows"><div class="settings-label"><span>Follows</span></div><button type="button" class="switch" role="switch" aria-checked="true" data-setting="notifFollows"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="notif messages"><div class="settings-label"><span>Messages</span></div><button type="button" class="switch" role="switch" aria-checked="true" data-setting="notifMessages"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="sound vibration"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-volume"/></svg><span>Sound / Vibration</span></div><button type="button" class="switch" role="switch" aria-checked="true" data-setting="soundEnabled"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="quiet hours"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-moon"/></svg><span>Quiet Hours</span></div><button type="button" class="switch" role="switch" aria-checked="false" data-setting="quietHours"><span class="switch-thumb"></span></button></div>
+        </div>
+        <div class="settings-group" data-group="content">
+          <h3 class="settings-group-title">Content & Media</h3>
+          <div class="settings-row" data-setting-row="autoplay videos"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-video"/></svg><span>Autoplay videos</span></div><button type="button" class="switch" role="switch" aria-checked="true" data-setting="autoplay"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="data saver"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-device"/></svg><span>Data Saver</span></div><button type="button" class="switch" role="switch" aria-checked="false" data-setting="dataSaver"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="high quality uploads"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-star"/></svg><span>High Quality Uploads</span></div><button type="button" class="switch" role="switch" aria-checked="true" data-setting="highQuality"><span class="switch-thumb"></span></button></div>
+        </div>
+        <div class="settings-group" data-group="appearance">
+          <h3 class="settings-group-title">Appearance</h3>
+          <div class="settings-row settings-col" data-setting-row="theme dark light">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-palette"/></svg><span>Theme</span></div>
+            <div class="option-row" id="theme-options">
+              <button type="button" class="option-btn" data-theme="midnight">Midnight</button>
+              <button type="button" class="option-btn" data-theme="oled">OLED</button>
+              <button type="button" class="option-btn" data-theme="slate">Slate</button>
+              <button type="button" class="option-btn" data-theme="light">Light</button>
+            </div>
+          </div>
+          <div class="settings-row settings-col" data-setting-row="accent color">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-star"/></svg><span>Accent Color</span></div>
+            <div class="accent-options">
+              <button type="button" class="accent-btn" data-accent="blue" aria-label="Blue"></button>
+              <button type="button" class="accent-btn" data-accent="purple" aria-label="Purple"></button>
+              <button type="button" class="accent-btn" data-accent="green" aria-label="Green"></button>
+              <button type="button" class="accent-btn" data-accent="pink" aria-label="Pink"></button>
+              <button type="button" class="accent-btn" data-accent="orange" aria-label="Orange"></button>
+              <button type="button" class="accent-btn" data-accent="red" aria-label="Red"></button>
+            </div>
+          </div>
+          <div class="settings-row" data-setting-row="reduce motion"><div class="settings-label"><span>Reduce Motion</span></div><button type="button" class="switch" role="switch" aria-checked="false" data-setting="reduceMotion"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="compact feed"><div class="settings-label"><span>Compact Feed</span></div><button type="button" class="switch" role="switch" aria-checked="false" data-setting="compactFeed"><span class="switch-thumb"></span></button></div>
+          <div class="settings-row" data-setting-row="high contrast"><div class="settings-label"><span>High Contrast</span></div><button type="button" class="switch" role="switch" aria-checked="false" data-setting="highContrast"><span class="switch-thumb"></span></button></div>
+        </div>
+        <div class="settings-group" data-group="typography">
+          <h3 class="settings-group-title">Typography</h3>
+          <div class="settings-row settings-col" data-setting-row="font size">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-type"/></svg><span>Font Size</span></div>
+            <div class="option-row" id="font-options">
+              <button type="button" class="option-btn" data-font="small">Small</button>
+              <button type="button" class="option-btn" data-font="medium">Medium</button>
+              <button type="button" class="option-btn" data-font="large">Large</button>
+            </div>
+          </div>
+          <div class="settings-row settings-col" data-setting-row="font weight">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-type"/></svg><span>Font Weight</span></div>
+            <div class="option-row" id="font-weight-options">
+              <button type="button" class="option-btn" data-font-weight="regular">Regular</button>
+              <button type="button" class="option-btn" data-font-weight="medium">Medium</button>
+              <button type="button" class="option-btn" data-font-weight="bold">Bold</button>
+            </div>
+          </div>
+          <div class="settings-row settings-col" data-setting-row="font family">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-type"/></svg><span>Font Family</span></div>
+            <div class="option-row" id="font-family-options">
+              <button type="button" class="option-btn" data-font-family="system">System</button>
+              <button type="button" class="option-btn" data-font-family="serif">Serif</button>
+              <button type="button" class="option-btn" data-font-family="mono">Mono</button>
+            </div>
+          </div>
+          <div class="settings-row settings-col" data-setting-row="line height">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-list"/></svg><span>Line Height</span></div>
+            <div class="option-row" id="line-height-options">
+              <button type="button" class="option-btn" data-line-height="compact">Compact</button>
+              <button type="button" class="option-btn" data-line-height="normal">Normal</button>
+              <button type="button" class="option-btn" data-line-height="relaxed">Relaxed</button>
+            </div>
+          </div>
+          <div class="settings-row settings-col" data-setting-row="border radius corners">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-palette"/></svg><span>Border Radius</span></div>
+            <div class="option-row" id="radius-options">
+              <button type="button" class="option-btn" data-radius="sharp">Sharp</button>
+              <button type="button" class="option-btn" data-radius="rounded">Rounded</button>
+              <button type="button" class="option-btn" data-radius="pill">Pill</button>
+            </div>
+          </div>
+        </div>
+        <div class="settings-group" data-group="language">
+          <h3 class="settings-group-title">Language & Region</h3>
+          <div class="settings-row settings-col" data-setting-row="text direction">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-globe"/></svg><span>Text Direction</span></div>
+            <div class="option-row" id="dir-options">
+              <button type="button" class="option-btn" data-dir="ltr">LTR</button>
+              <button type="button" class="option-btn" data-dir="rtl">RTL</button>
+              <button type="button" class="option-btn" data-dir="auto">Auto</button>
+            </div>
+          </div>
+          <div class="settings-row settings-col" data-setting-row="time format">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-clock"/></svg><span>Time Format</span></div>
+            <div class="option-row" id="time-options">
+              <button type="button" class="option-btn" data-time="24">24h</button>
+              <button type="button" class="option-btn" data-time="12">12h</button>
+            </div>
+          </div>
+        </div>
+        <div class="settings-group" data-group="data">
+          <h3 class="settings-group-title">Data & Storage</h3>
+          <div class="settings-row settings-col" data-setting-row="storage usage">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-chart"/></svg><span>Local Storage Used</span></div>
+            <div class="storage-bar"><div class="storage-fill" id="storage-fill"></div></div>
+            <span class="settings-value" id="storage-text">0 KB / 5 MB</span>
+            <div class="storage-breakdown" id="storage-breakdown"></div>
+          </div>
+          <button type="button" class="settings-row" data-setting-row="export backup json" id="s-export-data"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-download"/></svg><span>Export Backup (JSON)</span></div><svg width="18" height="18" viewBox="0 0 24 24" style="color:var(--color-text-muted)"><use href="#i-chevron-right"/></svg></button>
+          <button type="button" class="settings-row" data-setting-row="import backup" id="s-import-data"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-upload"/></svg><span>Import Backup</span></div><svg width="18" height="18" viewBox="0 0 24 24" style="color:var(--color-text-muted)"><use href="#i-chevron-right"/></svg></button>
+          <button type="button" class="settings-row" data-setting-row="reset demo data" id="s-reset-demo"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-refresh"/></svg><span>Reset Demo Data</span></div></button>
+          <button type="button" class="settings-row" data-setting-row="clear cache search" id="s-clear-cache"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-trash"/></svg><span>Clear Cache & Search</span></div></button>
+          <button type="button" class="settings-row settings-danger" data-setting-row="clear all data" id="s-clear-data"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-trash"/></svg><span>Clear ALL Local Data</span></div></button>
+        </div>
+        <div class="settings-group" data-group="about">
+          <h3 class="settings-group-title">About & Diagnostics</h3>
+          <div class="settings-row" data-setting-row="version"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-info"/></svg><span>Version</span></div><span class="settings-value">0.7.0 · Phase 1</span></div>
+          <div class="settings-row" data-setting-row="css loaded"><div class="settings-label"><span>CSS Loaded</span></div><span class="settings-value" id="diag-css">—</span></div>
+          <div class="settings-row" data-setting-row="javascript"><div class="settings-label"><span>JavaScript</span></div><span class="settings-value" id="diag-js">—</span></div>
+          <div class="settings-row" data-setting-row="localstorage"><div class="settings-label"><span>localStorage</span></div><span class="settings-value" id="diag-storage">—</span></div>
+          <div class="settings-row" data-setting-row="protocol"><div class="settings-label"><span>Protocol</span></div><span class="settings-value" id="diag-protocol">—</span></div>
+          <button type="button" class="settings-row" data-setting-row="self test" id="s-run-test"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-check-circle"/></svg><span>Re-run Self Test</span></div></button>
+        </div>
+      </div>
+      <p class="placeholder-text hidden" id="settings-no-results" style="text-align:center;padding:40px 20px">No settings match your search.</p>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Primary">
+    <a class="nav-item" href="#/home" data-view="home"><svg class="nav-icon" width="22" height="22" viewBox="0 0 24 24"><use href="#i-home"/></svg><span class="nav-label">Home</span></a>
+    <a class="nav-item" href="#/explore" data-view="explore"><svg class="nav-icon" width="22" height="22" viewBox="0 0 24 24"><use href="#i-search"/></svg><span class="nav-label">Explore</span></a>
+    <a class="nav-item" href="#/reels" data-view="reels"><svg class="nav-icon" width="22" height="22" viewBox="0 0 24 24"><use href="#i-film"/></svg><span class="nav-label">Reels</span></a>
+    <a class="nav-item" href="#/messages" data-view="messages"><svg class="nav-icon" width="22" height="22" viewBox="0 0 24 24"><use href="#i-message"/></svg><span class="nav-label">Chats</span></a>
+    <a class="nav-item" href="#/profile" data-view="profile"><svg class="nav-icon" width="22" height="22" viewBox="0 0 24 24"><use href="#i-user"/></svg><span class="nav-label">Profile</span></a>
+  </nav>
+
+  <!-- MODALS -->
+  <div class="modal hidden" id="modal-notifications" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3>Notifications</h3><div class="modal-header-actions"><button type="button" class="text-btn" id="btn-mark-read">Mark all read</button><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div></div><div class="modal-body" id="notif-list"></div></div>
+  </div>
+
+  <div class="modal hidden" id="modal-quick-settings" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet quick-sheet"><div class="modal-header"><h3>Quick Settings</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body"><div class="quick-grid"><button type="button" class="quick-tile" data-quick-toggle="notifications"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-bell"/></svg><span>Notifications</span></button><button type="button" class="quick-tile" data-quick-toggle="safeMode"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-shield"/></svg><span>Safe Mode</span></button><button type="button" class="quick-tile" data-quick-toggle="compactFeed"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-list"/></svg><span>Compact</span></button><button type="button" class="quick-tile" data-quick-toggle="reduceMotion"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-moon"/></svg><span>Reduce Motion</span></button><button type="button" class="quick-tile" data-quick-toggle="privateAccount"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-lock"/></svg><span>Private</span></button><button type="button" class="quick-tile" data-quick-toggle="hideLikes"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-heart"/></svg><span>Hide Likes</span></button></div><div class="quick-section-title">Theme</div><div class="quick-themes"><button type="button" class="quick-theme-btn" data-quick-theme="midnight">Midnight</button><button type="button" class="quick-theme-btn" data-quick-theme="oled">OLED</button><button type="button" class="quick-theme-btn" data-quick-theme="slate">Slate</button><button type="button" class="quick-theme-btn" data-quick-theme="light">Light</button></div><div class="quick-section-title">Accent</div><div class="accent-options"><button type="button" class="accent-btn" data-accent="blue"></button><button type="button" class="accent-btn" data-accent="purple"></button><button type="button" class="accent-btn" data-accent="green"></button><button type="button" class="accent-btn" data-accent="pink"></button><button type="button" class="accent-btn" data-accent="orange"></button><button type="button" class="accent-btn" data-accent="red"></button></div></div></div>
+  </div>
+
+  <div class="modal hidden" id="modal-edit-profile" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3>Edit Profile</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body"><label class="form-field"><span>Display Name</span><input type="text" id="input-name" maxlength="40" /></label><label class="form-field"><span>Username</span><input type="text" id="input-handle" maxlength="20" /></label><label class="form-field"><span>Bio</span><textarea id="input-bio" rows="3" maxlength="160" dir="auto"></textarea></label><label class="form-field"><span>Cover Color</span><div class="custom-color-row"><input type="color" id="input-cover" value="#1d9bf0" /><span class="settings-value" id="input-cover-text">#1d9bf0</span></div></label><button type="button" class="btn-primary full" id="btn-save-profile">Save changes</button></div></div>
+  </div>
+
+  <div class="modal hidden" id="modal-share" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3>Share Profile</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body"><p class="modal-text">Copy this link (demo):</p><div class="copy-box"><code id="share-link">mysocial.app/@ahmad</code></div><button type="button" class="btn-primary full" id="btn-copy-link">Copy link</button></div></div>
+  </div>
+
+  <div class="modal hidden" id="modal-qr" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3>Profile QR Code</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body" style="text-align:center"><div id="qr-container" style="display:inline-block;background:#fff;padding:12px;border-radius:12px"></div><p class="modal-text" style="margin-top:16px">Scan to visit <code id="qr-handle">@ahmad</code></p></div></div>
+  </div>
+
+  <div class="modal hidden" id="modal-confirm" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3 id="confirm-title">Are you sure?</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body"><p class="modal-text" id="confirm-message"></p><div class="confirm-actions"><button type="button" class="btn-secondary" data-close-modal>Cancel</button><button type="button" class="btn-danger" id="btn-confirm-yes">Confirm</button></div></div></div>
+  </div>
+
+  <div class="modal hidden" id="modal-prompt" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3 id="prompt-title">Input</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body"><p class="modal-text" id="prompt-message"></p><label class="form-field"><span id="prompt-label">Value</span><input type="text" id="prompt-input" dir="auto" /></label><button type="button" class="btn-primary full" id="btn-prompt-ok">Confirm</button></div></div>
+  </div>
+
+  <div class="modal hidden" id="modal-blocked" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3>Blocked Users</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body"><div class="inline-form"><input type="text" id="block-input" placeholder="username (without @)" /><button type="button" class="btn-primary small" id="btn-add-block">Block</button></div><div id="blocked-list"></div></div></div>
+  </div>
+
+  <div class="modal hidden" id="modal-blocked-words" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3>Blocked Words</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body"><p class="modal-text">Posts with these words will be hidden.</p><div class="inline-form"><input type="text" id="blocked-word-input" placeholder="word" /><button type="button" class="btn-primary small" id="btn-add-word">Add</button></div><div id="blocked-words-list"></div></div></div>
+  </div>
+
+  <div class="modal hidden" id="modal-security-log" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3>Security Log</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body" id="security-log-list"></div></div>
+  </div>
+
+  <div class="modal hidden" id="modal-export" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3>Export Backup</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body"><pre class="json-preview" id="export-json"></pre><button type="button" class="btn-primary full" id="btn-copy-export" style="margin-top:12px">Copy JSON</button></div></div>
+  </div>
+
+  <div class="modal hidden" id="modal-import" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3>Import Backup</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body"><label class="form-field"><span>Paste exported JSON</span><textarea id="import-json" rows="8"></textarea></label><button type="button" class="btn-primary full" id="btn-do-import">Restore Backup</button></div></div>
+  </div>
+
+  <div class="modal hidden" id="modal-story" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal style="background:#000"></div>
+    <div class="story-viewer">
+      <div class="story-progress"><div class="story-progress-fill" id="story-progress-fill"></div></div>
+      <div class="story-viewer-header"><div class="story-viewer-user" id="story-viewer-user"></div><div class="story-viewer-actions"><button type="button" class="icon-btn" id="btn-story-highlight" title="Save to Highlights"><svg width="20" height="20" viewBox="0 0 24 24" style="color:#fff"><use href="#i-bookmark"/></svg></button><button type="button" class="icon-btn" data-close-modal><svg width="22" height="22" viewBox="0 0 24 24" style="color:#fff"><use href="#i-x"/></svg></button></div></div>
+      <div class="story-viewer-body" id="story-viewer-body"></div>
+      <div class="story-reactions" id="story-reactions"><button type="button" class="story-react-btn" data-story-react="❤️">❤️</button><button type="button" class="story-react-btn" data-story-react="🔥">🔥</button><button type="button" class="story-react-btn" data-story-react="😂">😂</button><button type="button" class="story-react-btn" data-story-react="👏">👏</button></div>
+      <div class="story-views-info" id="story-views-info">👁 <span id="story-views-count">0</span> views</div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="modal-comments" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3>Comments</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body"><div id="comments-list" class="comments-list"></div><div class="reply-bar hidden" id="reply-bar"><span id="reply-to-label"></span><button type="button" class="text-btn" id="btn-cancel-reply">Cancel</button></div><div class="inline-form" style="margin-top:12px"><input type="text" id="comment-input" placeholder="Add a comment..." dir="auto" /><button type="button" class="btn-primary small" id="btn-add-comment">Send</button></div></div></div>
+  </div>
+
+  <!-- ============ CHAT MODAL ============ -->
+  <div class="modal hidden" id="modal-chat" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet chat-sheet">
+      <div class="modal-header chat-header">
+        <button type="button" class="icon-btn" data-close-modal aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-arrow-left"/></svg></button>
+        <button type="button" class="chat-header-info" id="chat-header-info">
+          <div class="chat-header-avatar" id="chat-header-avatar">A</div>
+          <div class="chat-header-text"><span id="chat-title">Chat</span><span class="chat-header-status" id="chat-header-status">online</span></div>
+        </button>
+        <div class="modal-header-actions">
+          <button type="button" class="icon-btn" id="btn-chat-search" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-search"/></svg></button>
+          <button type="button" class="icon-btn" id="btn-chat-menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-more-v"/></svg></button>
+        </div>
+      </div>
+      <div class="chat-search-bar hidden" id="chat-search-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+        <input type="text" id="chat-search-input" placeholder="Search in chat..." autocomplete="off" />
+        <button type="button" class="icon-btn" id="btn-chat-search-close" style="width:28px;height:28px"><svg width="16" height="16" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-reply-banner hidden" id="chat-reply-banner">
+        <div class="chat-reply-preview" id="chat-reply-preview"></div>
+        <button type="button" class="icon-btn" id="btn-cancel-chat-reply" aria-label="Cancel reply"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="chat-compose">
+        <div class="chat-compose-row">
+          <button type="button" class="chat-attach-btn" id="btn-chat-attach" aria-label="Attach"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-paperclip"/></svg></button>
+          <button type="button" class="chat-attach-btn" id="btn-chat-emoji" aria-label="Emoji"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-smile"/></svg></button>
+          <textarea id="chat-input" class="chat-textarea" rows="1" placeholder="Write a message..." dir="auto"></textarea>
+          <button type="button" class="chat-send-btn" id="btn-send-chat" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-send"/></svg></button>
+        </div>
+        <div class="chat-attach-menu hidden" id="chat-attach-menu">
+          <button type="button" class="chat-attach-opt" id="btn-pick-image"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-image"/></svg><span>Image</span></button>
+          <button type="button" class="chat-attach-opt" id="btn-pick-video"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-video"/></svg><span>Video</span></button>
+          <button type="button" class="chat-attach-opt" id="btn-pick-voice"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-mic"/></svg><span>Voice</span></button>
+          <button type="button" class="chat-attach-opt" id="btn-pick-file"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-file"/></svg><span>File</span></button>
+        </div>
+        <div class="chat-emoji-row hidden" id="chat-emoji-row">
+          <button type="button" class="emoji-btn chat-emoji-btn">😊</button>
+          <button type="button" class="emoji-btn chat-emoji-btn">😂</button>
+          <button type="button" class="emoji-btn chat-emoji-btn">❤️</button>
+          <button type="button" class="emoji-btn chat-emoji-btn">🔥</button>
+          <button type="button" class="emoji-btn chat-emoji-btn">👍</button>
+          <button type="button" class="emoji-btn chat-emoji-btn">👏</button>
+          <button type="button" class="emoji-btn chat-emoji-btn">🎉</button>
+          <button type="button" class="emoji-btn chat-emoji-btn">💯</button>
+          <button type="button" class="emoji-btn chat-emoji-btn">😍</button>
+          <button type="button" class="emoji-btn chat-emoji-btn">🤔</button>
+          <button type="button" class="emoji-btn chat-emoji-btn">😢</button>
+          <button type="button" class="emoji-btn chat-emoji-btn">😡</button>
+          <button type="button" class="emoji-btn chat-emoji-btn">🌟</button>
+          <button type="button" class="emoji-btn chat-emoji-btn">☕</button>
+          <button type="button" class="emoji-btn chat-emoji-btn">🚀</button>
+          <button type="button" class="emoji-btn chat-emoji-btn">💡</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="chat-image-input" accept="image/*" style="display:none" />
+  <input type="file" id="chat-video-input" accept="video/*" style="display:none" />
+  <input type="file" id="chat-file-input" style="display:none" />
+  <input type="file" id="reel-video-input" accept="video/*" style="display:none" />
+
+  <!-- Chat Info Modal -->
+  <div class="modal hidden" id="modal-chat-info" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet">
+      <div class="modal-header"><h3>Chat Info</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div>
+      <div class="modal-body">
+        <div class="chat-info-header">
+          <div class="chat-info-avatar" id="chat-info-avatar">A</div>
+          <h2 class="chat-info-name" id="chat-info-name">Ahmad</h2>
+          <p class="chat-info-status" id="chat-info-status">online</p>
+        </div>
+        <div class="settings-group" style="margin-top:16px">
+          <button type="button" class="settings-row" id="btn-chat-info-media">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-image"/></svg><span>Media, Links & Docs</span></div>
+            <span class="settings-value" id="chat-info-media-count">0</span>
+          </button>
+          <button type="button" class="settings-row" id="btn-chat-info-starred">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-star"/></svg><span>Starred Messages</span></div>
+            <span class="settings-value" id="chat-info-starred-count">0</span>
+          </button>
+        </div>
+        <div class="settings-group">
+          <div class="settings-row">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-volume-x"/></svg><span>Mute Notifications</span></div>
+            <button type="button" class="switch" role="switch" aria-checked="false" id="switch-chat-mute"><span class="switch-thumb"></span></button>
+          </div>
+          <div class="settings-row">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-pin"/></svg><span>Pin Chat</span></div>
+            <button type="button" class="switch" role="switch" aria-checked="false" id="switch-chat-pin"><span class="switch-thumb"></span></button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <h3 class="settings-group-title">Wallpaper</h3>
+          <div class="accent-options" style="padding:12px 16px">
+            <button type="button" class="accent-btn" data-wallpaper="#0f1419" style="background:#0f1419;border:2px solid var(--color-border)"></button>
+            <button type="button" class="accent-btn" data-wallpaper="#1a1f2e" style="background:#1a1f2e;border:2px solid var(--color-border)"></button>
+            <button type="button" class="accent-btn" data-wallpaper="#2a1f3d" style="background:#2a1f3d;border:2px solid var(--color-border)"></button>
+            <button type="button" class="accent-btn" data-wallpaper="#1f2e2a" style="background:#1f2e2a;border:2px solid var(--color-border)"></button>
+            <button type="button" class="accent-btn" data-wallpaper="#2e1f28" style="background:#2e1f28;border:2px solid var(--color-border)"></button>
+            <button type="button" class="accent-btn" data-wallpaper="gradient1" style="background:linear-gradient(135deg,#1d9bf0,#bc1888)"></button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <button type="button" class="settings-row settings-danger" id="btn-chat-info-delete">
+            <div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-trash"/></svg><span>Delete Chat</span></div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Media Modal -->
+  <div class="modal hidden" id="modal-shared-media" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3>Media</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body"><div class="media-gallery" id="media-gallery"></div></div></div>
+  </div>
+
+  <!-- Starred Messages Modal -->
+  <div class="modal hidden" id="modal-starred" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3>Starred Messages</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body" id="starred-list"></div></div>
+  </div>
+
+  <!-- Voice Recorder Modal -->
+  <div class="modal hidden" id="modal-voice-recorder" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet">
+      <div class="modal-header"><h3>Voice Message</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div>
+      <div class="modal-body" style="text-align:center">
+        <div id="voice-recorder-status" class="voice-recorder-status">Ready to record</div>
+        <div id="voice-recorder-timer" class="voice-recorder-timer">00:00</div>
+        <div class="voice-recorder-wave" id="voice-recorder-wave"></div>
+        <div class="voice-recorder-actions">
+          <button type="button" class="btn-primary" id="btn-voice-start">🎤 Start Recording</button>
+          <button type="button" class="btn-danger hidden" id="btn-voice-stop">⏹ Stop</button>
+        </div>
+        <p class="modal-text" style="margin-top:16px;font-size:12px" id="voice-recorder-hint">Note: Voice recording requires HTTPS. It will work after Netlify deploy.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forward Modal -->
+  <div class="modal hidden" id="modal-forward" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3>Forward to...</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body" id="forward-list"></div></div>
+  </div>
+
+  <!-- Post Menu -->
+  <div class="modal hidden" id="modal-post-menu" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="menu-sheet"><div class="menu-header" id="post-menu-header"></div><div class="menu-body" id="post-menu-body"></div></div>
+  </div>
+
+  <div class="modal hidden" id="modal-edit-post" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3>Edit Post</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body"><label class="form-field"><span>Post text</span><textarea id="edit-post-text" rows="5" maxlength="280" dir="auto"></textarea></label><button type="button" class="btn-primary full" id="btn-save-edit-post">Save changes</button></div></div>
+  </div>
+
+  <div class="modal hidden" id="modal-reactions" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="reactions-sheet">
+      <button type="button" class="reaction-opt" data-reaction="like">❤️</button>
+      <button type="button" class="reaction-opt" data-reaction="love">💖</button>
+      <button type="button" class="reaction-opt" data-reaction="haha">😂</button>
+      <button type="button" class="reaction-opt" data-reaction="wow">😮</button>
+      <button type="button" class="reaction-opt" data-reaction="sad">😢</button>
+      <button type="button" class="reaction-opt" data-reaction="angry">😡</button>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="modal-share-post" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3>Share Post</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body"><button type="button" class="btn-primary full" id="btn-quote-post" style="margin-bottom:12px">💬 Quote Post</button><p class="modal-text">Copy this link:</p><div class="copy-box"><code id="share-post-link"></code></div><button type="button" class="btn-secondary full" id="btn-copy-post-link">Copy link</button></div></div>
+  </div>
+
+  <div class="modal hidden" id="modal-user-list" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet"><div class="modal-header"><h3 id="user-list-title">Users</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body" id="user-list-body"></div></div>
+  </div>
+
+  <div class="modal hidden" id="modal-message-actions" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="menu-sheet">
+      <div class="menu-header" id="message-actions-header">Message</div>
+      <div class="menu-body" id="message-actions-body"></div>
+      <div class="message-reactions-row" id="message-reactions-row">
+        <button type="button" class="msg-react-btn" data-msg-react="❤️">❤️</button>
+        <button type="button" class="msg-react-btn" data-msg-react="🔥">🔥</button>
+        <button type="button" class="msg-react-btn" data-msg-react="😂">😂</button>
+        <button type="button" class="msg-react-btn" data-msg-react="😮">😮</button>
+        <button type="button" class="msg-react-btn" data-msg-react="😢">😢</button>
+        <button type="button" class="msg-react-btn" data-msg-react="😡">😡</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="modal-image-viewer" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal style="background:rgba(0,0,0,0.95)"></div>
+    <div class="image-viewer"><button type="button" class="image-viewer-close" data-close-modal aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" style="color:#fff"><use href="#i-x"/></svg></button><img id="image-viewer-img" src="" alt="Image" /></div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <noscript><div class="noscript-warning">This app requires JavaScript.</div></noscript>
+  <script src="app.js"></script>
+  <script>
+    setTimeout(function () {
+      if (!window.__APP_BOOTED__) {
+        var d = document.getElementById('diag-overlay');
+        if (d) d.classList.remove('hidden');
+      }
+    }, 900);
+  </script>
+</body>
+</html>
