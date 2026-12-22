@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f1419" />
-  <meta name="description" content="My Social App v0.7 — social + reels + advanced chat." />
+  <meta name="description" content="My Social App v0.8 — real auth." />
   <title>My Social App</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231d9bf0'/%3E%3Cstop offset='1' stop-color='%23bc1888'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Ctext x='50' y='72' font-size='62' font-family='sans-serif' font-weight='900' text-anchor='middle' fill='white'%3ES%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
@@ -14,8 +14,8 @@
 
   <div id="diag-overlay" class="diag-overlay hidden" role="alert">
     <div class="diag-box">
-      <h2>⚠️ app.js بار نەکراوە</h2>
-      <p>دڵنیابە هەر سێ فایل لە هەمان فۆڵدەرن: <code>index.html</code>، <code>styles.css</code>، <code>app.js</code></p>
+      <h2>⚠️ app.js یان auth.js بار نەکراوە</h2>
+      <p>دڵنیابە هەر چوار فایل لە هەمان فۆڵدەرن: <code>index.html</code>، <code>styles.css</code>، <code>app.js</code>، <code>auth.js</code></p>
       <p>ناوەکان بە پیتی بچووک، بێ بۆشایی و بێ ژمارە. Acode دابخە و دووبارە بیکەرەوە.</p>
       <button type="button" onclick="document.getElementById('diag-overlay').classList.add('hidden')" style="margin-top:12px;padding:10px 18px;border-radius:10px;background:#f4212e;color:#fff;font-weight:700;cursor:pointer;">داخستن</button>
     </div>
@@ -114,7 +114,6 @@
     <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></symbol>
     <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
     <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></symbol>
-    <symbol id="i-maximize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></symbol>
   </svg>
 
   <header class="app-header">
@@ -150,7 +149,6 @@
       <div class="placeholder small hidden" id="explore-empty"><div class="placeholder-icon"><svg width="28" height="28" viewBox="0 0 24 24"><use href="#i-search"/></svg></div><p class="placeholder-text">No results found.</p></div>
     </section>
 
-    <!-- ============ REELS ============ -->
     <section class="view hidden" id="view-reels">
       <div class="reels-header">
         <h2 class="section-title" style="margin:0;padding:8px 0">Reels</h2>
@@ -302,6 +300,7 @@
           <button type="button" class="settings-row" data-setting-row="edit-profile" id="s-edit-profile"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-user"/></svg><span>Edit Profile</span></div><svg width="18" height="18" viewBox="0 0 24 24" style="color:var(--color-text-muted)"><use href="#i-chevron-right"/></svg></button>
           <div class="settings-row" data-setting-row="last active"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-device"/></svg><span>Last active</span></div><span class="settings-value" id="s-last-active">—</span></div>
           <div class="settings-row" data-setting-row="verification badge verified"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-verified"/></svg><span>Verification Badge <small style="opacity:.5">(demo)</small></span></div><button type="button" class="switch" role="switch" aria-checked="false" data-setting="verified"><span class="switch-thumb"></span></button></div>
+          <button type="button" class="settings-row settings-danger" id="s-logout"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-arrow-left"/></svg><span>Logout</span></div></button>
         </div>
         <div class="settings-group" data-group="security">
           <h3 class="settings-group-title">Privacy & Security</h3>
@@ -487,7 +486,7 @@
         </div>
         <div class="settings-group" data-group="about">
           <h3 class="settings-group-title">About & Diagnostics</h3>
-          <div class="settings-row" data-setting-row="version"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-info"/></svg><span>Version</span></div><span class="settings-value">0.7.0 · Phase 1</span></div>
+          <div class="settings-row" data-setting-row="version"><div class="settings-label"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-info"/></svg><span>Version</span></div><span class="settings-value">0.8.0 · Phase 2</span></div>
           <div class="settings-row" data-setting-row="css loaded"><div class="settings-label"><span>CSS Loaded</span></div><span class="settings-value" id="diag-css">—</span></div>
           <div class="settings-row" data-setting-row="javascript"><div class="settings-label"><span>JavaScript</span></div><span class="settings-value" id="diag-js">—</span></div>
           <div class="settings-row" data-setting-row="localstorage"><div class="settings-label"><span>localStorage</span></div><span class="settings-value" id="diag-storage">—</span></div>
@@ -525,7 +524,7 @@
 
   <div class="modal hidden" id="modal-share" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close-modal></div>
-    <div class="modal-sheet"><div class="modal-header"><h3>Share Profile</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body"><p class="modal-text">Copy this link (demo):</p><div class="copy-box"><code id="share-link">mysocial.app/@ahmad</code></div><button type="button" class="btn-primary full" id="btn-copy-link">Copy link</button></div></div>
+    <div class="modal-sheet"><div class="modal-header"><h3>Share Profile</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body"><p class="modal-text">Copy this link:</p><div class="copy-box"><code id="share-link">mysocial.app/@ahmad</code></div><button type="button" class="btn-primary full" id="btn-copy-link">Copy link</button></div></div>
   </div>
 
   <div class="modal hidden" id="modal-qr" role="dialog" aria-modal="true">
@@ -572,7 +571,7 @@
     <div class="modal-backdrop" data-close-modal style="background:#000"></div>
     <div class="story-viewer">
       <div class="story-progress"><div class="story-progress-fill" id="story-progress-fill"></div></div>
-      <div class="story-viewer-header"><div class="story-viewer-user" id="story-viewer-user"></div><div class="story-viewer-actions"><button type="button" class="icon-btn" id="btn-story-highlight" title="Save to Highlights"><svg width="20" height="20" viewBox="0 0 24 24" style="color:#fff"><use href="#i-bookmark"/></svg></button><button type="button" class="icon-btn" data-close-modal><svg width="22" height="22" viewBox="0 0 24 24" style="color:#fff"><use href="#i-x"/></svg></button></div></div>
+      <div class="story-viewer-header"><div class="story-viewer-user" id="story-viewer-user"></div><div class="story-viewer-actions"><button type="button" class="icon-btn" id="btn-story-highlight"><svg width="20" height="20" viewBox="0 0 24 24" style="color:#fff"><use href="#i-bookmark"/></svg></button><button type="button" class="icon-btn" data-close-modal><svg width="22" height="22" viewBox="0 0 24 24" style="color:#fff"><use href="#i-x"/></svg></button></div></div>
       <div class="story-viewer-body" id="story-viewer-body"></div>
       <div class="story-reactions" id="story-reactions"><button type="button" class="story-react-btn" data-story-react="❤️">❤️</button><button type="button" class="story-react-btn" data-story-react="🔥">🔥</button><button type="button" class="story-react-btn" data-story-react="😂">😂</button><button type="button" class="story-react-btn" data-story-react="👏">👏</button></div>
       <div class="story-views-info" id="story-views-info">👁 <span id="story-views-count">0</span> views</div>
@@ -584,12 +583,11 @@
     <div class="modal-sheet"><div class="modal-header"><h3>Comments</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body"><div id="comments-list" class="comments-list"></div><div class="reply-bar hidden" id="reply-bar"><span id="reply-to-label"></span><button type="button" class="text-btn" id="btn-cancel-reply">Cancel</button></div><div class="inline-form" style="margin-top:12px"><input type="text" id="comment-input" placeholder="Add a comment..." dir="auto" /><button type="button" class="btn-primary small" id="btn-add-comment">Send</button></div></div></div>
   </div>
 
-  <!-- ============ CHAT MODAL ============ -->
   <div class="modal hidden" id="modal-chat" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close-modal></div>
     <div class="modal-sheet chat-sheet">
       <div class="modal-header chat-header">
-        <button type="button" class="icon-btn" data-close-modal aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-arrow-left"/></svg></button>
+        <button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-arrow-left"/></svg></button>
         <button type="button" class="chat-header-info" id="chat-header-info">
           <div class="chat-header-avatar" id="chat-header-avatar">A</div>
           <div class="chat-header-text"><span id="chat-title">Chat</span><span class="chat-header-status" id="chat-header-status">online</span></div>
@@ -607,14 +605,14 @@
       <div class="chat-messages" id="chat-messages"></div>
       <div class="chat-reply-banner hidden" id="chat-reply-banner">
         <div class="chat-reply-preview" id="chat-reply-preview"></div>
-        <button type="button" class="icon-btn" id="btn-cancel-chat-reply" aria-label="Cancel reply"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
+        <button type="button" class="icon-btn" id="btn-cancel-chat-reply"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
       </div>
       <div class="chat-compose">
         <div class="chat-compose-row">
-          <button type="button" class="chat-attach-btn" id="btn-chat-attach" aria-label="Attach"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-paperclip"/></svg></button>
-          <button type="button" class="chat-attach-btn" id="btn-chat-emoji" aria-label="Emoji"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-smile"/></svg></button>
+          <button type="button" class="chat-attach-btn" id="btn-chat-attach"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-paperclip"/></svg></button>
+          <button type="button" class="chat-attach-btn" id="btn-chat-emoji"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-smile"/></svg></button>
           <textarea id="chat-input" class="chat-textarea" rows="1" placeholder="Write a message..." dir="auto"></textarea>
-          <button type="button" class="chat-send-btn" id="btn-send-chat" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-send"/></svg></button>
+          <button type="button" class="chat-send-btn" id="btn-send-chat"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-send"/></svg></button>
         </div>
         <div class="chat-attach-menu hidden" id="chat-attach-menu">
           <button type="button" class="chat-attach-opt" id="btn-pick-image"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-image"/></svg><span>Image</span></button>
@@ -649,7 +647,6 @@
   <input type="file" id="chat-file-input" style="display:none" />
   <input type="file" id="reel-video-input" accept="video/*" style="display:none" />
 
-  <!-- Chat Info Modal -->
   <div class="modal hidden" id="modal-chat-info" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close-modal></div>
     <div class="modal-sheet">
@@ -700,19 +697,16 @@
     </div>
   </div>
 
-  <!-- Shared Media Modal -->
   <div class="modal hidden" id="modal-shared-media" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close-modal></div>
     <div class="modal-sheet"><div class="modal-header"><h3>Media</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body"><div class="media-gallery" id="media-gallery"></div></div></div>
   </div>
 
-  <!-- Starred Messages Modal -->
   <div class="modal hidden" id="modal-starred" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close-modal></div>
     <div class="modal-sheet"><div class="modal-header"><h3>Starred Messages</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body" id="starred-list"></div></div>
   </div>
 
-  <!-- Voice Recorder Modal -->
   <div class="modal hidden" id="modal-voice-recorder" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close-modal></div>
     <div class="modal-sheet">
@@ -730,13 +724,11 @@
     </div>
   </div>
 
-  <!-- Forward Modal -->
   <div class="modal hidden" id="modal-forward" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close-modal></div>
     <div class="modal-sheet"><div class="modal-header"><h3>Forward to...</h3><button type="button" class="icon-btn" data-close-modal><svg width="20" height="20" viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div><div class="modal-body" id="forward-list"></div></div>
   </div>
 
-  <!-- Post Menu -->
   <div class="modal hidden" id="modal-post-menu" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close-modal></div>
     <div class="menu-sheet"><div class="menu-header" id="post-menu-header"></div><div class="menu-body" id="post-menu-body"></div></div>
@@ -787,19 +779,23 @@
 
   <div class="modal hidden" id="modal-image-viewer" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close-modal style="background:rgba(0,0,0,0.95)"></div>
-    <div class="image-viewer"><button type="button" class="image-viewer-close" data-close-modal aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" style="color:#fff"><use href="#i-x"/></svg></button><img id="image-viewer-img" src="" alt="Image" /></div>
+    <div class="image-viewer"><button type="button" class="image-viewer-close" data-close-modal><svg width="24" height="24" viewBox="0 0 24 24" style="color:#fff"><use href="#i-x"/></svg></button><img id="image-viewer-img" src="" alt="Image" /></div>
   </div>
 
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
   <noscript><div class="noscript-warning">This app requires JavaScript.</div></noscript>
+
+  <!-- Supabase SDK + Auth + App -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth.js"></script>
   <script src="app.js"></script>
   <script>
     setTimeout(function () {
-      if (!window.__APP_BOOTED__) {
+      if (!window.__APP_BOOTED__ && !window.__AUTH_LOADED__) {
         var d = document.getElementById('diag-overlay');
         if (d) d.classList.remove('hidden');
       }
-    }, 900);
+    }, 2500);
   </script>
 </body>
 </html>
