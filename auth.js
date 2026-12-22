@@ -10,7 +10,7 @@
   // ===================================
   // ⚠️ لەم دوو دێڕەدا زانیارییەکانی خۆت دابنێ:
   // ===================================
-  var SUPABASE_URL = "https://qfnsnrsebfrncdesbzx.supabase.co";
+  var SUPABASE_URL = "https://qfnsnrsebfbrncdesbzx.supabase.co";
   var SUPABASE_KEY = "sb_publishable_y92EaP184DlfleQI3Avg8g_Z9I3xz9U";
 
   if (!window.supabase) {
